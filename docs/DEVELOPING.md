@@ -14,6 +14,7 @@ $env:JAVA_HOME = '<JDK 25 的目录>'
 - `build` 编全部目标并跑测试，`checkRelease` 收齐发布件并核对清单。只编不测用 `releaseFiles`。
 - 发布件在 `build/release/`：五个 jar 和 `index.json`。各目标的中间产物在 `build/<目标>/`。
 - 一个 JDK 25 编全部目标，各目标按自己的 Java 版本输出（17、21、25）。
+- 另需装 JDK 17 和 21：ModDevGradle 处理游戏文件时要用。Gradle 找不到时，用 `-Porg.gradle.java.installations.paths=<JDK 17 的目录>,<JDK 21 的目录>` 指给它。
 - Gradle 由 wrapper 下载，堆上限 1 GB，各目标依次编。下载缓存跟随 `GRADLE_USER_HOME`。
 - 同样的源码重编得到逐字节相同的 jar。jar 变了而源码没变，先查依赖版本和换行符（`.gitattributes` 已固定为 LF）。
 - jar 文件名是 `wtfml-companion-<加载器>-<Minecraft 版本>-<模组版本>.jar`。模组版本在 `gradle.properties`。
