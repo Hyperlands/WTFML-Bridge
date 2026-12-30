@@ -95,3 +95,30 @@ ext.testForge = { Project p, String minecraft, extension ->
 		p.tasks.named('check') { dependsOn "run${name.capitalize()}" }
 	}
 }
+
+// 发布件：五个 jar 和启动器读的清单 index.json，都收在 build/release/
+def releaseDir = file('build/release')
+def builtJars = subprojects.collectEntries { [it.name, file("build/$it.name/libs/wtfml-companion-$it.name-${version}.jar")] }
+def manifestEntry = { File jar -> [name: jar.name, sha256: java.security.MessageDigest.getInstance('SHA-256').digest(jar.bytes).encodeHex().toString(), size: jar.length()] }
+
+tasks.register('releaseFiles', Sync) {
+	dependsOn subprojects.collect { "$it.path:assemble" }
+	from builtJars.values()
+	into releaseDir
+	doLast {
+		def files = builtJars.collectEntries { target, jar -> [target, manifestEntry(new File(releaseDir, jar.name))] }
+		new File(releaseDir, 'index.json').setText(groovy.json.JsonOutput.toJson([protocol: 1, version: version, files: files]) + '\n', 'UTF-8')
+	}
+}
+
+// 清单的五项要和编出来的 jar、收进发布目录的 jar 在名字、大小、哈希上一致
+tasks.register('checkRelease') {
+	dependsOn 'releaseFiles'
+	doLast {
+		def listed = new groovy.json.JsonSlurper().parse(new File(releaseDir, 'index.json'), 'UTF-8').files
+		[builtJars, builtJars.collectEntries { target, jar -> [target, new File(releaseDir, jar.name)] }].each { jars ->
+			def actual = jars.collectEntries { target, jar -> [target, manifestEntry(jar)] }
+			if (listed != actual) throw new GradleException("index.json 与实际 jar 不一致\n清单：$listed\n实际：$actual")
+		}
+	}
+}
