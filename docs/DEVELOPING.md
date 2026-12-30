@@ -26,7 +26,7 @@ $env:JAVA_HOME = '<JDK 25 的目录>'
 `index.json` 是启动器下载模组用的清单，`files` 的键是 `<加载器>-<Minecraft 版本>`：
 
 ```json
-{"protocol":1,"version":"1.0.0","files":{"fabric-1.21.1":{"name":"wtfml-bridge-fabric-1.21.1-1.0.0.jar","sha256":"…","size":43780}}}
+{"protocol":1,"version":"1.0.1","files":{"fabric-1.21.1":{"name":"wtfml-bridge-fabric-1.21.1-1.0.1.jar","sha256":"…","size":43638}}}
 ```
 
 启动器从最新 Release 取清单和 jar，按清单的 SHA-256 核对。新模组必须兼容旧启动器：通信约定保持 v1；要做不兼容的改动，先让启动器认得新的 `protocol`。
