@@ -25,10 +25,9 @@ ext.companion = { Project p, Map target ->
 		filesMatching(['fabric.mod.json', '*.mixins.json', 'META-INF/*.toml']) { expand values }
 	}
 
-	// 同样的源码重编得到逐字节相同的 jar；文件名不带模组版本，启动器按「加载器 + 版本」直接挑
+	// 同样的源码重编得到逐字节相同的 jar；文件名是 wtfml-companion-<加载器>-<Minecraft 版本>-<模组版本>.jar
 	p.base.archivesName = "wtfml-companion-${p.name}"
 	p.tasks.withType(AbstractArchiveTask).configureEach {
-		archiveVersion = ''
 		preserveFileTimestamps = false
 		reproducibleFileOrder = true
 	}
@@ -58,6 +57,7 @@ ext.testFabric = { Project p, String minecraft, TaskProvider modJar ->
 		task.inputs.files(modJar)
 		task.systemProperty 'fabric.addMods', modJar.get().archiveFile.get().asFile.absolutePath
 		task.systemProperty 'companion.minecraft', minecraft
+		task.systemProperty 'companion.version', p.version
 		if (modJar.name == 'remapJar') { // 26 以前的成品 jar 是混淆名，加载器要照这份清单转名后才能在开发环境里加载
 			def remap = p.tasks.named('generateRemapClasspath')
 			task.inputs.files(remap)

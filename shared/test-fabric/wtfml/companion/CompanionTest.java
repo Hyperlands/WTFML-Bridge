@@ -47,7 +47,7 @@ class CompanionTest {
 	void 模组由addMods带入() {
 		var mod = FabricLoader.getInstance().getModContainer("wtfml_companion").orElseThrow();
 		assertEquals(System.getProperty("fabric.addMods"), mod.getOrigin().getPaths().get(0).toString());
-		assertEquals("0.1.0", mod.getMetadata().getVersion().getFriendlyString());
+		assertEquals(System.getProperty("companion.version"), mod.getMetadata().getVersion().getFriendlyString());
 	}
 
 	@Test
