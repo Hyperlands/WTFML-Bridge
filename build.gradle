@@ -6,8 +6,8 @@ plugins {
 }
 
 allprojects {
-	// 产物都放仓库的 build/companion-mod/ 下，源码目录里不留东西
-	layout.buildDirectory = rootDir.toPath().resolve("../../build/companion-mod/${project == rootProject ? 'root' : project.name}").normalize().toFile()
+	// 产物都放仓库根的 build/ 下，各目标目录里不留东西
+	layout.buildDirectory = new File(rootDir, "build/${project == rootProject ? 'root' : project.name}")
 }
 
 // 每个目标 = 共用核心 + 本 Minecraft 版本的取数代码 + 本加载器的接线
