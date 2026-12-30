@@ -17,7 +17,7 @@ $env:JAVA_HOME = '<JDK 25 的目录>'
 - 另需装 JDK 17 和 21：ModDevGradle 处理游戏文件时要用。Gradle 找不到时，用 `-Porg.gradle.java.installations.paths=<JDK 17 的目录>,<JDK 21 的目录>` 指给它。
 - Gradle 由 wrapper 下载，堆上限 1 GB，各目标依次编。下载缓存跟随 `GRADLE_USER_HOME`。
 - 同样的源码重编得到逐字节相同的 jar。jar 变了而源码没变，先查依赖版本和换行符（`.gitattributes` 已固定为 LF）。
-- jar 文件名是 `wtfml-companion-<加载器>-<Minecraft 版本>-<模组版本>.jar`。模组版本在 `gradle.properties`。
+- jar 文件名是 `wtfml-bridge-<加载器>-<Minecraft 版本>-<模组版本>.jar`。模组版本在 `gradle.properties`。
 
 ## 发布
 
@@ -26,7 +26,7 @@ $env:JAVA_HOME = '<JDK 25 的目录>'
 `index.json` 是启动器下载模组用的清单，`files` 的键是 `<加载器>-<Minecraft 版本>`：
 
 ```json
-{"protocol":1,"version":"1.0.0","files":{"fabric-1.21.1":{"name":"wtfml-companion-fabric-1.21.1-1.0.0.jar","sha256":"…","size":43780}}}
+{"protocol":1,"version":"1.0.0","files":{"fabric-1.21.1":{"name":"wtfml-bridge-fabric-1.21.1-1.0.0.jar","sha256":"…","size":43780}}}
 ```
 
 启动器从最新 Release 取清单和 jar，按清单的 SHA-256 核对。新模组必须兼容旧启动器：通信约定保持 v1；要做不兼容的改动，先让启动器认得新的 `protocol`。
@@ -36,7 +36,7 @@ $env:JAVA_HOME = '<JDK 25 的目录>'
 | 路径 | 内容 |
 | --- | --- |
 | `shared/core/` | `Link`：连接、令牌、重连。只用 Java 8 和 Gson |
-| `shared/game/` | `Companion`（命令、按键、消息分发）、`GameData`（取数）、`JeiRecipes`，全部目标共用，按 Java 17 写 |
+| `shared/game/` | `Bridge`（命令、按键、消息分发）、`GameData`（取数）、`JeiRecipes`，全部目标共用，按 Java 17 写 |
 | `shared/mc-26.2/`、`shared/mc-1.x/` | `Version`（各版本写法不同的部分，主要是取配方）和 `JeiSource`（JEI 入口） |
 | `shared/mc-1.20.1/`、`shared/mc-1.21.1/` | `Entries`：两个版本的配方包装不同 |
 | `shared/fabric/`、`shared/fabric-1.x/`、`shared/fabric-res/` | Fabric 的 Mixin、`Loader` 和元数据 |
@@ -49,7 +49,7 @@ $env:JAVA_HOME = '<JDK 25 的目录>'
 
 ## 约定
 
-- 没有 `WTFML_BRIDGE_PORT` 和 `WTFML_BRIDGE_TOKEN` 环境变量时什么都不做。`KeyMapping` 一构造就会登记，所以碰 `Companion` 之前先判断 `Link.enabled()`。
+- 没有 `WTFML_BRIDGE_PORT` 和 `WTFML_BRIDGE_TOKEN` 环境变量时什么都不做。`KeyMapping` 一构造就会登记，所以碰 `Bridge` 之前先判断 `Link.enabled()`。
 - Mixin 注入失败只记日志，不拦游戏启动（`required` 为 false、`defaultRequire` 为 0）。出问题最多是没有这个功能。注入有没有生效由测试逐项验。
 - 不依赖 Fabric API。写了依赖，没装它的玩家会进不去游戏。
 - `/wtf` 只认玩家自己输入的，发包前拦下。点击聊天链接或告示牌触发的命令由服务器写，照常发给服务器。NeoForge 会把聊天链接也交给客户端命令，入口类在鼠标点击期间不认 `/wtf`。

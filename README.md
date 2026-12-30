@@ -1,6 +1,6 @@
-# WTFML Companion
+# WTFML Bridge
 
-<img src="shared/icon/icon.png" width="128" alt="WTFML Companion icon">
+<img src="shared/icon/icon.png" width="128" alt="WTFML Bridge icon">
 
 The client-side mod behind "In-game questions" in the [WTFML launcher](https://hyperlands.github.io/wtfml/). Type `/wtf <question>` in game; the mod passes the question and live game data to the launcher, which answers it and shows the answer.
 

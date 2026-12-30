@@ -1,0 +1,8 @@
+{
+	"key.category.wtfml_bridge.main": "WTFML Questions",
+	"key.wtfml_bridge.ask": "Ask a Question",
+	"key.wtfml_bridge.prev": "Previous Step",
+	"key.wtfml_bridge.next": "Next Step",
+	"wtfml_bridge.usage": "Usage: /wtf <question>",
+	"wtfml_bridge.offline": "Not connected to the WTFML launcher. The question was not sent."
+}

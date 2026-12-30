@@ -4,17 +4,17 @@ license = "GPL-3.0"
 clientSideOnly = true
 
 [[mods]]
-modId = "wtfml_companion"
+modId = "wtfml_bridge"
 version = "${version}"
-displayName = "WTFML Companion"
+displayName = "WTFML Bridge"
 logoFile = "icon.png"
-displayURL = "https://github.com/Hyperlands/WTFML-Companion"
+displayURL = "https://github.com/Hyperlands/WTFML-Bridge"
 displayTest = "IGNORE_ALL_VERSION"
 description = '''
 用于游戏内提问，需配合 WTFML 启动器使用，可自行安装或由启动器附带。
 In-game questions with the WTFML launcher, which is required; install it yourself or let the launcher load it.'''
 
-[[dependencies.wtfml_companion]]
+[[dependencies.wtfml_bridge]]
 modId = "minecraft"
 mandatory = true
 versionRange = "[${minecraft}]"

@@ -11,5 +11,5 @@ pluginManagement {
 		id 'net.neoforged.moddev.legacyforge' version '2.0.152'
 	}
 }
-rootProject.name = 'wtfml-companion'
+rootProject.name = 'wtfml-bridge'
 include 'fabric-26.2', 'fabric-1.21.1', 'neoforge-1.21.1', 'fabric-1.20.1', 'forge-1.20.1'
