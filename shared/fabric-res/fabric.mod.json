@@ -6,6 +6,7 @@
 	"description": "用于游戏内提问，需配合 WTFML 启动器使用，可自行安装或由启动器附带。 / In-game questions with the WTFML launcher, which is required; install it yourself or let the launcher load it.",
 	"contact": { "homepage": "https://github.com/Hyperlands/WTFML-Companion" },
 	"license": "GPL-3.0",
+	"icon": "icon.png",
 	"environment": "client",
 	"entrypoints": { "jei_mod_plugin": ["wtfml.companion.JeiSource"] },
 	"mixins": ["wtfml_companion.mixins.json"],

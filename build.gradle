@@ -13,7 +13,7 @@ allprojects {
 // 每个目标 = 共用核心 + 本 Minecraft 版本的取数代码 + 本加载器的接线
 ext.companion = { Project p, Map target ->
 	p.sourceSets.main.java.srcDirs = [p.file('src')] + target.code.collect { rootProject.file("shared/$it") }
-	p.sourceSets.main.resources.srcDirs = [p.file('resources')] + target.resources.collect { rootProject.file("shared/$it") }
+	p.sourceSets.main.resources.srcDirs = [p.file('resources')] + (target.resources + 'icon').collect { rootProject.file("shared/$it") }
 	p.tasks.withType(JavaCompile).configureEach {
 		options.release = target.java
 		options.encoding = 'UTF-8'

@@ -6,6 +6,7 @@ license = "GPL-3.0"
 modId = "wtfml_companion"
 version = "${version}"
 displayName = "WTFML Companion"
+logoFile = "icon.png"
 displayURL = "https://github.com/Hyperlands/WTFML-Companion"
 description = '''
 用于游戏内提问，需配合 WTFML 启动器使用，可自行安装或由启动器附带。
