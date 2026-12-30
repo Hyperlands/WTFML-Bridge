@@ -21,7 +21,7 @@ The client-side mod behind "In-game questions" in the [WTFML launcher](https://h
 
 ## Building
 
-With JDK 25 in `JAVA_HOME`, and JDK 17 and 21 also installed where Gradle can find it (used by the NeoForge and Forge build plugin):
+With JDK 25 in `JAVA_HOME`, and JDK 17 and 21 also installed where Gradle can find them (used by the NeoForge and Forge build plugin):
 
 ```
 ./gradlew build checkRelease
