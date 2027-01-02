@@ -3,6 +3,7 @@ package wtfml.bridge;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
+import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
@@ -54,6 +55,14 @@ class BridgeTest {
 	@EnabledIfEnvironmentVariable(named = "WTFML_BRIDGE_PORT", matches = ".+")
 	void 界面文字() {
 		Checks.texts(minecraft.getResourceManager());
+	}
+
+	/** 注入的方法名带加载器与模组前缀（`handler$…$wtfml_bridge$wtfml$frame`），所以只认结尾那一段。 */
+	@Test
+	void 帧时间Mixin已注入() {
+		List<String> injected = Arrays.stream(Minecraft.class.getDeclaredMethods()).map(method -> method.getName()).filter(name -> name.contains("wtfml$")).toList();
+		assertTrue(injected.stream().anyMatch(name -> name.endsWith("wtfml$frame")), "FrameMixin 应已注入 Minecraft.runTick：" + injected);
+		assertTrue(injected.stream().anyMatch(name -> name.endsWith("wtfml$tick")), "原有的每刻注入还在：" + injected);
 	}
 
 	@Test
