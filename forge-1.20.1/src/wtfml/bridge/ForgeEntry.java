@@ -27,6 +27,10 @@ public final class ForgeEntry {
 			MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
 				if (event.phase == TickEvent.Phase.END) Bridge.tick(Minecraft.getInstance());
 			});
+			// 一帧两次（START / END），只认 START：帧时间量的是相邻两帧的间隔
+			MinecraftForge.EVENT_BUS.addListener((TickEvent.RenderTickEvent event) -> {
+				if (event.phase == TickEvent.Phase.START) Bridge.frame();
+			});
 			// 点击聊天链接触发的命令在 Forge 1.20.1 上不经过客户端命令，不用另外区分
 			MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> event.getDispatcher().register(Bridge.command()));
 		}
