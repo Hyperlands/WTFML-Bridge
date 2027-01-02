@@ -213,6 +213,20 @@ final class Checks {
 				JsonObject context = launcher.query("\"name\":\"context\"");
 				check(context.getAsJsonObject("data").getAsJsonArray("mods").toString().contains("wtfml_bridge") && context.toString().contains("\"language\":\"zh_cn\""), context);
 				check(!launcher.query("\"name\":\"recipes\",\"args\":{\"item\":\"minecraft:piston\"}").get("ok").getAsBoolean(), "没进世界时报错");
+				// 帧时间：记三帧（得到两段时长），再问一次
+				Perf.reset();
+				Perf.frame();
+				Thread.sleep(2);
+				Perf.frame();
+				Thread.sleep(3);
+				Perf.frame();
+				JsonObject perf = launcher.query("\"name\":\"perf\",\"args\":{\"seconds\":10}").getAsJsonObject("data");
+				check(perf.get("supported").getAsBoolean() && perf.get("sampling").getAsString().equals("frame"), perf);
+				check(perf.get("frames").getAsInt() == 2 && perf.getAsJsonObject("frameMs").get("max").getAsDouble() >= 1.0, perf);
+				check(perf.getAsJsonObject("memory").get("heapMaxMb").getAsLong() > 0 && perf.has("settings"), perf);
+				check(Perf.window(10).getAsJsonArray("series").size() == 1, "两段时长落在同一秒里");
+				Perf.reset();
+				check(Perf.window(10) == null, "清空之后没有帧");
 				check(launcher.query("\"name\":\"recipes\",\"args\":{\"item\":\"没有的 物品\"}").get("error").getAsString().contains("没有这个物品"), "物品不存在时报错");
 
 				check(player.type("wtf 活塞怎么做"), "拦下自己的命令");

@@ -2,6 +2,6 @@
 	"required": false,
 	"package": "wtfml.bridge.mixin",
 	"compatibilityLevel": "JAVA_${java}",
-	"client": ["ClientLanguageMixin", "ClientPacketListenerMixin", "MinecraftMixin", "OptionsMixin", "${versionMixin}"],
+	"client": ["ClientLanguageMixin", "ClientPacketListenerMixin", "FrameMixin", "MinecraftMixin", "OptionsMixin", "${versionMixin}"],
 	"injectors": { "defaultRequire": 0 }
 }

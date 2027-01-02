@@ -46,6 +46,30 @@ final class GameData {
 		return scene;
 	}
 
+	/** 帧时间与现场设置（`perf` 查询）。没有窗口、没有世界时各格按缺省给，不抛。 */
+	static JsonObject perf(JsonObject args) {
+		Minecraft minecraft = Minecraft.getInstance();
+		int seconds = args.has("seconds") ? Math.max(1, Math.min(Perf.MAX_WINDOW_SECONDS, args.get("seconds").getAsInt())) : Perf.DEFAULT_WINDOW_SECONDS;
+		JsonObject json = new JsonObject();
+		json.addProperty("supported", true);
+		json.addProperty("sampling", "frame");
+		JsonObject window = Perf.window(seconds);
+		if (window == null) {
+			json.addProperty("windowSeconds", seconds);
+			json.addProperty("frames", 0);
+		} else {
+			for (var entry : window.entrySet()) json.add(entry.getKey(), entry.getValue());
+		}
+		json.addProperty("fpsCounter", Version.fps(minecraft));
+		JsonObject renderer = Perf.renderer();
+		if (renderer != null) json.add("renderer", renderer);
+		json.add("settings", Version.settings(minecraft));
+		JsonObject world = Version.world(minecraft);
+		if (world != null) json.add("world", world);
+		json.add("memory", Perf.memory());
+		return json;
+	}
+
 	static JsonObject context() {
 		Minecraft minecraft = Minecraft.getInstance();
 		JsonObject context = scene();

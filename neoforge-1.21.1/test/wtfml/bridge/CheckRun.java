@@ -15,6 +15,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -47,6 +48,11 @@ final class CheckRun {
 				Checks.check(!type(commands, "wtf 服务器写的问题"), "点击聊天链接触发的不接");
 				NeoForge.EVENT_BUS.post(new ScreenEvent.MouseButtonPressed.Post(chat, 0, 0, 0, true));
 				Checks.check(type(commands, "wtf 玩家输入的问题"), "点击之后照常接");
+				// 渲染事件一帧一次：发两次得到一段时长
+				Perf.reset();
+				NeoForge.EVENT_BUS.post(new RenderFrameEvent.Pre(net.minecraft.client.DeltaTracker.ONE));
+				NeoForge.EVENT_BUS.post(new RenderFrameEvent.Pre(net.minecraft.client.DeltaTracker.ONE));
+				Checks.check(Perf.window(10) != null && Perf.window(10).get("frames").getAsInt() == 1, "渲染事件到了帧时间");
 			} else {
 				Checks.check(options.keyMappings.length == 0 && !type(commands, "wtf 活塞怎么做"), "不是启动器带起来的就什么都不做");
 				Checks.nothingRegistered();

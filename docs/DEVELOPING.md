@@ -36,7 +36,7 @@ $env:JAVA_HOME = '<JDK 25 的目录>'
 | 路径 | 内容 |
 | --- | --- |
 | `shared/core/` | `Link`：连接、令牌、重连。只用 Java 8 和 Gson |
-| `shared/game/` | `Bridge`（命令、按键、消息分发）、`GameData`（取数）、`JeiRecipes`，全部目标共用，按 Java 17 写 |
+| `shared/game/` | `Bridge`（命令、按键、消息分发）、`GameData`（取数）、`JeiRecipes`、`Perf`（帧时间窗口与统计），全部目标共用，按 Java 17 写 |
 | `shared/mc-26.2/`、`shared/mc-1.x/` | `Version`（各版本写法不同的部分，主要是取配方）和 `JeiSource`（JEI 入口） |
 | `shared/mc-1.20.1/`、`shared/mc-1.21.1/` | `Entries`：两个版本的配方包装不同 |
 | `shared/fabric/`、`shared/fabric-1.x/`、`shared/fabric-res/` | Fabric 的 Mixin、`Loader` 和元数据 |
@@ -51,6 +51,8 @@ $env:JAVA_HOME = '<JDK 25 的目录>'
 
 - 没有 `WTFML_BRIDGE_PORT` 和 `WTFML_BRIDGE_TOKEN` 环境变量时什么都不做。`KeyMapping` 一构造就会登记，所以碰 `Bridge` 之前先判断 `Link.enabled()`。
 - Mixin 注入失败只记日志，不拦游戏启动（`required` 为 false、`defaultRequire` 为 0）。出问题最多是没有这个功能。注入有没有生效由测试逐项验。
+- 一帧一次的回调各加载器各走各的：Fabric 用 `FrameMixin`（注入 `Minecraft.runTick`，三个目标的签名一致），Forge 1.20.1 用 `TickEvent.RenderTickEvent` 的 START 相，NeoForge 1.21.1 用 `RenderFrameEvent.Pre`。
+- **没有当前 GL 上下文时不要问 GL**：`glGetString` 之类在原生方法里直接让 JVM 崩，不是抛异常，`catch (Throwable)` 接不住。先用 `GL.getCapabilities() == null` 判这个线程有没有上下文。
 - 不依赖 Fabric API。写了依赖，没装它的玩家会进不去游戏。
 - `/wtf` 只认玩家自己输入的，发包前拦下。点击聊天链接或告示牌触发的命令由服务器写，照常发给服务器。NeoForge 会把聊天链接也交给客户端命令，入口类在鼠标点击期间不认 `/wtf`。
 - Fabric 1.20.1 和 1.21.1 的按键分组要写进 `CATEGORY_SORT_ORDER`，漏了会在打开按键设置时崩溃。
@@ -93,11 +95,30 @@ Forge 1.20.1 连服时会把模组名单报给服务器，Fabric 和 NeoForge �
 | `query` | `id`、`name`、`args`，见下 |
 | `message` | `text`，在聊天栏显示一行本地提示 |
 
-查询有三种，`limit` 最大 100：
+查询有四种，`limit` 最大 100：
 
 - `context`：无参。除现场外还有版本、加载器、`multiplayer`、`language`、`jei`、`mods`。
 - `items`：`text`、`limit`（默认 20）。按中文名、屏幕上的名字或 ID 找，完全相同的排前面。
 - `recipes`：`item`、`mode`（`make` 怎么做，`use` 能做什么）、`limit`（默认 10）。返回 `recipes` 和 `complete`。给盔甲上纹饰只算纹饰模板的用途，不算材料和盔甲的；装了 JEI 时由 JEI 补在最后。铁砧上的修理和附魔不算做法。
+- `perf`：`seconds`（窗口秒数，1–60，默认 10）。返回这一段时间的帧时间与几项现场设置，见下。
+
+`perf` 的字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `supported`、`sampling` | 恒为 `true` 与 `frame`：帧时间是一帧一帧记的 |
+| `windowSeconds`、`frames`、`observedSeconds` | 请求的窗口、窗口内的帧数、实际覆盖的秒数 |
+| `frameMs` | `avg` / `p95` / `max`，单位毫秒 |
+| `fps` | `avg`，由平均帧时间换算 |
+| `stutter.over50ms` | 超过 50 毫秒的帧数 |
+| `series` | 按秒分格：`second`、`frames`、`frameMsAvg`、`frameMsMax`，最多 60 格 |
+| `fpsCounter` | 游戏自己那个平滑过的帧率计数 |
+| `renderer` | `vendor` / `renderer` / `version`（GL 上下文问出来的）；没有上下文时不给这一格 |
+| `settings` | `renderDistance`、`simulationDistance`、`maxFps`、`vsync`、`graphics`、`particles` |
+| `world` | `dimension`、`entities`、`chunks`、`blockEntities`；没进世界时不给这一格 |
+| `memory` | `heapUsedMb`、`heapCommittedMb`、`heapMaxMb` |
+
+不认识的查询名照旧回 `ok: false` 与一句原因，旧启动器与新模组、新启动器与旧模组都互相兼容。
 
 药水、附魔书这类靠附加数据区分的物品共用一个 ID，`items` 找不到「力量药水」，`recipes` 也只按默认的那一种查。酿造只有装了 JEI 才查得到，从材料的 `use` 查，如 `minecraft:nether_wart`。
 

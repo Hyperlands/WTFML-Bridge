@@ -9,7 +9,9 @@ import java.util.function.Predicate;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +40,38 @@ final class Version {
 
 	static String dimension(LocalPlayer player) {
 		return player.level().dimension().location().toString();
+	}
+
+	/** 游戏自己那个平滑过的帧率计数（`perf` 查询里与帧时间并排给）。 */
+	static int fps(Minecraft minecraft) {
+		return minecraft.getFps();
+	}
+
+	/** 渲染相关的设置；没有 Options（测试里的空壳客户端）时回空对象。 */
+	static JsonObject settings(Minecraft minecraft) {
+		JsonObject json = new JsonObject();
+		Options options = minecraft.options;
+		if (options == null) return json;
+		json.addProperty("renderDistance", options.renderDistance().get());
+		json.addProperty("simulationDistance", options.simulationDistance().get());
+		json.addProperty("maxFps", options.framerateLimit().get());
+		json.addProperty("vsync", options.enableVsync().get());
+		json.addProperty("graphics", String.valueOf(options.graphicsMode().get()));
+		json.addProperty("particles", String.valueOf(options.particles().get()));
+		return json;
+	}
+
+	/** 世界里的量；没进世界时回 null（调用方不给这一格）。 */
+	static JsonObject world(Minecraft minecraft) {
+		ClientLevel level = minecraft.level;
+		if (level == null) return null;
+		JsonObject json = new JsonObject();
+		json.addProperty("entities", level.getEntityCount());
+		json.addProperty("chunks", level.getChunkSource().getLoadedChunksCount());
+		int blockEntities = Entries.blockEntities(minecraft, level);
+		if (blockEntities >= 0) json.addProperty("blockEntities", blockEntities);
+		if (minecraft.player != null) json.addProperty("dimension", dimension(minecraft.player));
+		return json;
 	}
 
 	static Item item(String id) {

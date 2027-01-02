@@ -28,9 +28,20 @@ public final class Bridge {
 
 	private static Link link;
 	private static volatile JsonObject keyNames;
+	/** 上一刻所在的世界：换了就把记着的帧时间清掉，旧世界的帧不算。 */
+	private static Object lastLevel;
+
+	/** 每帧一次（渲染线程）：记这一帧花了多久。Fabric 由 Mixin 调，Forge / NeoForge 由渲染事件调。 */
+	public static void frame() {
+		Perf.frame();
+	}
 
 	/** 每游戏刻在主线程调用。键位的显示名要在窗口建好后、主线程上才取得到，所以第一刻才开始连接。 */
 	public static void tick(Minecraft minecraft) {
+		if (minecraft.level != lastLevel) {
+			lastLevel = minecraft.level;
+			Perf.reset();
+		}
 		// 比显示名而不是键位：第一刻语言表可能还没载好，换语言后名字也会变
 		JsonObject names = new JsonObject();
 		for (KeyMapping key : KEYS) names.addProperty(key.getName().substring(key.getName().lastIndexOf('.') + 1), key.getTranslatedKeyMessage().getString());
@@ -116,6 +127,7 @@ public final class Bridge {
 				case "context" -> CompletableFuture.completedFuture(GameData.context());
 				case "items" -> CompletableFuture.completedFuture(GameData.items(args.get("text").getAsString(), limit(args, 20)));
 				case "recipes" -> GameData.recipes(args.get("item").getAsString(), args.has("mode") && args.get("mode").getAsString().equals("use"), limit(args, 10));
+				case "perf" -> CompletableFuture.completedFuture(GameData.perf(args));
 				default -> throw new IllegalArgumentException("不认识的查询：" + name);
 			};
 			data.whenComplete((value, error) -> {

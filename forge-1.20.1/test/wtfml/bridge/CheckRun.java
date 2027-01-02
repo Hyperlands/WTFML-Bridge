@@ -16,6 +16,7 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.data.event.GatherDataEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoader;
@@ -46,6 +47,12 @@ final class CheckRun {
 				Checks.wholeChain(minecraft, "forge", command -> type(commands, command));
 				var pack = ResourcePackLoader.createPackForMod(file);
 				Checks.check(Pack.readMetaAndCreate("test", Component.empty(), false, id -> pack, PackType.CLIENT_RESOURCES, Pack.Position.BOTTOM, PackSource.DEFAULT) != null, "没有 pack.mcmeta 时进游戏会弹警告");
+				// 渲染事件一帧两次（START / END），只认 START：发两次得到一段时长
+				Perf.reset();
+				MinecraftForge.EVENT_BUS.post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, 0.0F));
+				MinecraftForge.EVENT_BUS.post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, 0.0F));
+				MinecraftForge.EVENT_BUS.post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, 0.0F));
+				Checks.check(Perf.window(10) != null && Perf.window(10).get("frames").getAsInt() == 1, "渲染事件到了帧时间，END 相不记");
 			} else {
 				Checks.check(options.keyMappings.length == 0 && !type(commands, "wtf 活塞怎么做"), "不是启动器带起来的就什么都不做");
 				Checks.nothingRegistered();
